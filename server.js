@@ -50,7 +50,19 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://127.0.0.1:5500,ht
   .filter(Boolean);
 
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://www.gstatic.com", "https://www.googleapis.com", "https://apis.google.com", "https://accounts.google.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "https:"],
+      connectSrc: ["'self'", "https://*.googleapis.com", "https://*.firebaseio.com", "https://firestore.googleapis.com", "https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com", "wss://*.firebaseio.com"],
+      frameSrc: ["'self'", "https://accounts.google.com"],
+    },
+  },
+}));
 app.use(express.static(process.cwd()));
 app.use(cors({
   origin(origin, callback) {
