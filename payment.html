@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Payment - Social Boost GH</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Checkout</h1>
+    <a href="index.html" style="text-decoration:none; color:#2563eb; font-size:0.9rem;">← Back</a>
+  </header>
+
+  <main class="container">
+    <h2 style="margin-bottom: 1rem; font-size: 1.2rem;">Order Summary</h2>
+    <div id="summary" style="line-height: 1.8; font-size: 0.95rem; margin-bottom: 1.5rem;"></div>
+
+    <button id="payNowBtn" class="btn btn-primary" type="button" disabled>Pay Now with MoMo / Card</button>
+    <button id="verifyBtn" class="btn btn-primary" type="button" hidden>Retry payment verification</button>
+    <button id="signInBtn" class="btn btn-google" type="button" hidden>Sign in with Google</button>
+    <p id="statusMsg" style="margin-top: 1rem; text-align: center; font-weight: 600;"></p>
+  </main>
+
+  <script type="module" src="payment.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function walletPath(userId) {
+      return /databases/$(database)/documents/wallets/$(userId);
+    }
+
+    function orderPath(orderId) {
+      return /databases/$(database)/documents/orders/$(orderId);
+    }
+
+    function isCatalogItem(item) {
+      return item is map
+        && item.keys().hasAll([
+          'platform',
+          'serviceId',
+          'serviceName',
+          'unitRateGhs',
+          'link',
+          'quantity'
+        ])
+        && item.keys().hasOnly([
+          'platform',
+          'serviceId',
+          'serviceName',
+          'unitRateGhs',
+          'link',
+          'quantity'
+        ])
+        && item.serviceId is int
+        && item.unitRateGhs is number
+        && item.quantity is int
+        && item.quantity >= 100
+        && item.quantity <= 1000000
+        && item.quantity % 100 == 0
+        && item.link is string
+        && item.link.size() <= 2048
+        && (
+          (
+            item.serviceId == 101
+            && item.platform == 'TIKTOK'
+            && item.serviceName == '1K TikTok Followers - GHC 120'
+            && item.unitRateGhs == 120
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*tiktok\\.com(/.*)?$')
+          )
+          || (
+            item.serviceId == 102
+            && item.platform == 'TIKTOK'
+            && item.serviceName == '1K TikTok Views - GHC 10'
+            && item.unitRateGhs == 10
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*tiktok\\.com(/.*)?$')
+          )
+          || (
+            item.serviceId == 103
+            && item.platform == 'TIKTOK'
+            && item.serviceName == '1K TikTok Likes - GHC 15'
+            && item.unitRateGhs == 15
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*tiktok\\.com(/.*)?$')
+          )
+          || (
+            item.serviceId == 201
+            && item.platform == 'INSTAGRAM'
+            && item.serviceName == '1K Instagram Followers - GHC 80'
+            && item.unitRateGhs == 80
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*instagram\\.com(/.*)?$')
+          )
+          || (
+            item.serviceId == 202
+            && item.platform == 'INSTAGRAM'
+            && item.serviceName == '1K Instagram Views - GHC 10'
+            && item.unitRateGhs == 10
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*instagram\\.com(/.*)?$')
+          )
+          || (
+            item.serviceId == 203
+            && item.platform == 'INSTAGRAM'
+            && item.serviceName == '1K Instagram Likes - GHC 17'
+            && item.unitRateGhs == 17
+            && item.link.matches('^https://([a-zA-Z0-9-]+\\.)*instagram\\.com(/.*)?$')
+          )
+        );
+    }
+
+    function validWalletSpend(userId) {
+      let orderId = request.resource.data.lastOrderId;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'balance',
+          'lastOrderId',
+          'updatedAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          'balance',
+          'lastOrderId',
+          'updatedAt'
+        ])
+        && request.resource.data.userId == userId
+        && request.resource.data.currency == 'GHS'
+        && request.resource.data.balance is number
+        && request.resource.data.balance >= 0
+        && request.resource.data.updatedAt == request.time
+        && orderId is string
+        && !exists(orderPath(orderId))
+        && existsAfter(orderPath(orderId))
+        && getAfter(orderPath(orderId)).data.userId == userId
+        && getAfter(orderPath(orderId)).data.paymentMethod == 'wallet'
+        && request.resource.data.balance
+          == resource.data.balance - getAfter(orderPath(orderId)).data.totalAmount;
+    }
+
+    function validOrderFunding(userId, orderId) {
+      return exists(walletPath(userId))
+        && get(walletPath(userId)).data.balance is number
+        && getAfter(walletPath(userId)).data.balance
+          == get(walletPath(userId)).data.balance - request.resource.data.totalAmount
+        && getAfter(walletPath(userId)).data.lastOrderId == orderId;
+    }
+
+    match /wallets/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if false;
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && validWalletSpend(userId);
+      allow delete: if false;
+
+      match /deposits/{depositId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+    }
+
+    match /orders/{orderId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'userId',
+          'userEmail',
+          'items',
+          'totalAmount',
+          'currency',
+          'paymentMethod',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'userEmail',
+          'items',
+          'totalAmount',
+          'currency',
+          'paymentMethod',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.items is list
+        && request.resource.data.items.size() == 1
+        && isCatalogItem(request.resource.data.items[0])
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount
+          == request.resource.data.items[0].unitRateGhs
+            * request.resource.data.items[0].quantity / 1000
+        && request.resource.data.currency == 'GHS'
+        && request.resource.data.paymentMethod == 'wallet'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validOrderFunding(request.auth.uid, orderId);
+
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if false;
+    }
+  }
+}

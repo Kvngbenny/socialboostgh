@@ -1,0 +1,33 @@
+<script type="module">
+  import { initAuth, loginWithGoogle, logoutUser, currentUser } from "./auth.js";
+
+  const authArea = document.getElementById("auth-area");
+
+  initAuth((user) => {
+    if (user) {
+      authArea.innerHTML = `
+        <img src="${user.photoURL}" alt="Profile" style="width:28px; height:28px; border-radius:50%; vertical-align:middle; margin-right:6px;">
+        <span style="font-size:0.85rem; margin-right:8px;">${user.displayName}</span>
+        <button id="logoutBtn" class="btn btn-google">Logout</button>
+      `;
+      document.getElementById("logoutBtn").onclick = logoutUser;
+    } else {
+      authArea.innerHTML = `<button id="googleLoginBtn" class="btn btn-google">Sign in with Google</button>`;
+      document.getElementById("googleLoginBtn").onclick = loginWithGoogle;
+    }
+  });
+
+  // Inside your orderForm submit listener:
+  document.getElementById("orderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let user = currentUser;
+    
+    if (!user) {
+      user = await loginWithGoogle();
+      if (!user) return; // Stop if user closed the Google popup
+    }
+
+    // Save order with user.email and user.uid, then redirect to payment.html
+    // ...
+  });
+</script>
