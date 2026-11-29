@@ -8,14 +8,14 @@ import {
   signOut 
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
-// PASTE YOUR REAL KEYS FROM STEP 3 HERE
 const firebaseConfig = {
-  apiKey: "AIzaSyYourRealApiKeyHere",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.firebasestorage.app",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
+  apiKey: "AIzaSyDEwDKMc_LMAps8oX1hs-8OozmrKuKg2Fk",
+  authDomain: "social-media-boosting-2471b.firebaseapp.com",
+  projectId: "social-media-boosting-2471b",
+  storageBucket: "social-media-boosting-2471b.firebasestorage.app",
+  messagingSenderId: "558769153898",
+  appId: "1:558769153898:web:158b49f141f9cb89572713",
+  measurementId: "G-VH2MEQYF7N"
 };
 
 const app = initializeApp(firebaseConfig);
