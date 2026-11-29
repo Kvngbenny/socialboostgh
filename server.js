@@ -51,6 +51,7 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://127.0.0.1:5500,ht
 
 app.disable("x-powered-by");
 app.use(helmet());
+app.use(express.static(process.cwd()));
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) {
