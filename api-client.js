@@ -1,5 +1,5 @@
 const LOCAL_API_URL = "http://127.0.0.1:3000";
-const PRODUCTION_API_URL = "https://YOUR-EXPRESS-SERVER";
+const PRODUCTION_API_URL = "https://socialboostgh.onrender.com";
 
 export const API_BASE_URL =
   window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
